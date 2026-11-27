@@ -30,16 +30,7 @@ Every number in this README is written by [`scripts/run_surface.py`](scripts/run
 
 ## Pipeline
 
-```mermaid
-flowchart LR
-    A["Raw EOD option chain<br/>bid · ask · OI"] --> B["Implied forward and<br/>discount curve<br/><i>put-call parity, Theil–Sen</i>"]
-    B --> C["OTM quotes →<br/>Black-76 implied vols"]
-    C --> D["SSVI prior<br/><i>global ρ, η, γ</i>"]
-    D --> E["Arbitrage-free SVI<br/><i>butterfly + calendar</i>"]
-    E --> F["Heston (FFT) and<br/>SABR calibration"]
-    E --> G["Greeks and<br/>vega buckets"]
-    F --> H["Daily recalibration<br/>103 trading days"]
-```
+<p align="center"><img src="figures/pipeline.svg" alt="Pipeline: raw chain, forwards, implied vols, SSVI prior, arbitrage-free SVI, then Heston/SABR calibration, daily recalibration and Greeks" width="100%"></p>
 
 ## Contents
 
@@ -99,11 +90,13 @@ Heston fit:   RMSE 0.087 vol pts
 
 Each expiry is a raw-SVI slice in total implied variance $w = \sigma^2 T$ as a function of log-moneyness $k = \ln(K/F)$:
 
-$$w(k) = a + b\left[\rho\,(k-m) + \sqrt{(k-m)^2 + \sigma^2}\,\right]$$
+```math
+w(k) = a + b\left[\rho\,(k-m) + \sqrt{(k-m)^2 + \sigma^2}\,\right]
+```
 
 1. **SSVI prior** (Gatheral–Jacquier, power-law $\varphi$). ATM total variance $\theta_T$ comes from a local quadratic fit per expiry; a single $(\rho, \eta, \gamma)$ is then fitted to all quotes with the no-arbitrage conditions as penalties. Arbitrage-free by construction, 0.12 s.
 2. **Raw SVI per slice**, initialised from the SSVI-equivalent slice. Stage 1 is a bounded least-squares fit in vol space with a small ridge toward the SSVI slice and Lee's moment bound on the wing slopes. It is accepted only if the slice is free of butterfly arbitrage, $g(k) \ge 0$, and sits above the previous maturity, $w_T(k) \ge w_{T-1}(k)$, on $k \in [-0.55, 0.40]$.
-3. **Constrained fallback.** If stage 1 fails either test, a quasi-explicit (Zeliade) fit takes over: for fixed $(m, \sigma)$ the model is linear in $(a,\ b\sigma\rho,\ b\sigma)$, so the calendar condition becomes a set of *linear* inequality constraints, with $g(k)$ kept as a penalty.
+3. **Constrained fallback.** If stage 1 fails either test, a quasi-explicit (Zeliade) fit takes over: for fixed $(m, \sigma)$ the model is linear in $(a, b\sigma\rho, b\sigma)$, so the calendar condition becomes a set of *linear* inequality constraints, with $g(k)$ kept as a penalty.
 4. **Across maturities**, total variance is interpolated linearly at fixed $k$, which preserves calendar monotonicity.
 
 ### Fit quality — 2026-11-04, 1,616 quotes, 13 expiries
