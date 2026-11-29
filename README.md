@@ -54,6 +54,8 @@ python -m pytest -q tests/           # unit tests against closed forms and synth
 python scripts/demo_synthetic.py     # full fitting stack on a synthetic surface, ~5 s, no data needed
 ```
 
+For a guided tour of the whole pipeline — what each step does and why — read [`notebooks/walkthrough.ipynb`](notebooks/walkthrough.ipynb). It is committed with its outputs, so it reads without the licensed data.
+
 The demo generates a surface from a Heston model with known parameters, adds 0.10 vol pts of quote noise, fits the arbitrage-free SVI surface, and calibrates Heston back:
 
 ```text
@@ -258,6 +260,8 @@ src/voltools/
   svi.py        raw SVI, g(k) butterfly test, SSVI, two-stage arbitrage-aware fit, surface object
   heston.py     characteristic function, Carr–Madan FFT, Lewis quadrature, calibration
   sabr.py       Hagan formula and per-slice fit
+notebooks/
+  walkthrough.ipynb   step-by-step walkthrough of the pipeline, with the reasoning behind each step
 scripts/
   demo_synthetic.py   full stack on a synthetic Heston surface — no data needed
   run_surface.py      one-day deep dive  → results/surface_<date>.json, figures
